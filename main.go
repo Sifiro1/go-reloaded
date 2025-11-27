@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 	"regexp"
 	"strconv"
@@ -9,138 +8,164 @@ import (
 	"unicode"
 )
 
+var (
+	modSeparate = regexp.MustCompile(`^\((up|low|cap|hex|bin)(?:,\s*(\d+))?\)$`)
+	modAttached = regexp.MustCompile(`^(.*?)\((up|low|cap|hex|bin)(?:,\s*(\d+))?\)$`)
+)
+
 func main() {
 	if len(os.Args) != 3 {
 		return
 	}
-	inputFile := os.Args[1]
-	outputFile := os.Args[2]
-
-	data, err := os.ReadFile(inputFile)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	text := string(data)
-	result := process(text)
-
-	err = os.WriteFile(outputFile, []byte(result), 0o644)
-	if err != nil {
-		fmt.Println(err)
-	}
+	data, _ := os.ReadFile(os.Args[1])
+	result := process(string(data))
+	os.WriteFile(os.Args[2], []byte(result), 0o644)
 }
 
 func process(text string) string {
-	// Шаг 1: Обработка модификаторов
-	words := strings.Fields(text)
-	var resultWords []string
-	reMod := regexp.MustCompile(`^\((low|up|cap|hex|bin)(?:,(\d+))?\)$`)
+	tokens := strings.Fields(text)
+	var result []string
 
-	for _, word := range words {
-		if reMod.MatchString(word) {
-			sub := reMod.FindStringSubmatch(word)
-			typ := sub[1]
-			num := 1
-			if sub[2] != "" {
-				num, _ = strconv.Atoi(sub[2])
-			}
+	i := 0
+	for i < len(tokens) {
+		token := tokens[i]
 
-			if typ == "hex" || typ == "bin" {
-				if len(resultWords) > 0 {
-					prev := resultWords[len(resultWords)-1]
-					resultWords[len(resultWords)-1] = convertNumber(prev, typ)
-				}
-			} else {
-				for j := 1; j <= num && len(resultWords) >= j; j++ {
-					idx := len(resultWords) - j
-					resultWords[idx] = applyCase(resultWords[idx], typ)
-				}
+		// 1. Модификатор прилип к слову: hello(cap,3)  или word(hex)
+		if m := modAttached.FindStringSubmatch(token); m != nil {
+			word := m[1]
+			typ := m[2]
+			n := 1
+			if m[3] != "" {
+				n, _ = strconv.Atoi(m[3])
 			}
-			// Не добавляем модификатор
-		} else {
-			resultWords = append(resultWords, word)
+			result = append(result, word)
+			apply(&result, typ, n)
+			i++
+			continue
 		}
+
+		// 2. Модификатор отдельно: (up)  (low, 5)
+		if modSeparate.MatchString(token) {
+			m := modSeparate.FindStringSubmatch(token)
+			typ := m[1]
+			n := 1
+			if m[2] != "" {
+				n, _ = strconv.Atoi(m[2])
+			}
+			apply(&result, typ, n)
+			i++
+			continue
+		}
+
+		// 3. Обычное слово
+		result = append(result, token)
+		i++
 	}
 
-	modifiedText := strings.Join(resultWords, " ")
+	text = strings.Join(result, " ")
+	text = fixQuotes(text)
+	text = fixPunctuation(text)
+	text = fixAAn(text)
 
-	// Шаг 2: Исправление кавычек
-	modifiedText = fixQuotes(modifiedText)
-
-	// Шаг 3: Исправление пунктуации
-	modifiedText = fixPunctuation(modifiedText)
-
-	// Шаг 4: Исправление a/an
-	modifiedText = fixAan(modifiedText)
-
-	return modifiedText
+	return text
 }
 
-func convertNumber(s string, typ string) string {
+func apply(words *[]string, typ string, count int) {
+	if len(*words) == 0 {
+		return
+	}
+
+	if typ == "hex" || typ == "bin" {
+		last := (*words)[len(*words)-1]
+		clean := stripPunctuation(last)
+		num := convert(clean, typ)
+		(*words)[len(*words)-1] = num + last[len(clean):]
+		return
+	}
+
+	// up / low / cap
+	for j := 1; j <= count && len(*words) >= j; j++ {
+		idx := len(*words) - j
+		old := (*words)[idx]
+		clean := stripPunctuation(old)
+		newWord := changeCase(clean, typ)
+		(*words)[idx] = newWord + old[len(clean):]
+	}
+}
+
+func stripPunctuation(s string) string {
+	return strings.TrimRight(s, ".,!?;:'\"")
+}
+
+func convert(s, typ string) string {
 	base := 16
 	if typ == "bin" {
 		base = 2
 	}
-	n, err := strconv.ParseInt(s, base, 64)
-	if err != nil {
-		return s
+	if n, err := strconv.ParseInt(s, base, 64); err == nil {
+		return strconv.FormatInt(n, 10)
 	}
-	return strconv.FormatInt(n, 10)
-}
-
-func applyCase(w string, typ string) string {
-	switch typ {
-	case "low":
-		return strings.ToLower(w)
-	case "up":
-		return strings.ToUpper(w)
-	case "cap":
-		return capitalize(w)
-	}
-	return w
-}
-
-func capitalize(w string) string {
-	if len(w) == 0 {
-		return ""
-	}
-	r := []rune(w)
-	r[0] = unicode.ToUpper(r[0])
-	for i := 1; i < len(r); i++ {
-		r[i] = unicode.ToLower(r[i])
-	}
-	return string(r)
-}
-
-func fixQuotes(s string) string {
-	reQuote := regexp.MustCompile(`'\s*(.*?)\s*'`)
-	return reQuote.ReplaceAllStringFunc(s, func(m string) string {
-		sub := reQuote.FindStringSubmatch(m)
-		return "'" + sub[1] + "'"
-	})
-}
-
-func fixPunctuation(s string) string {
-	re1 := regexp.MustCompile(`\s+([.,!?;:]+)`)
-	s = re1.ReplaceAllString(s, `$1`)
-
-	re2 := regexp.MustCompile(`([.,!?;:]+)([^\s.,!?;:])`)
-	s = re2.ReplaceAllString(s, `$1 $2`)
-
 	return s
 }
 
-func fixAan(s string) string {
-	reAan := regexp.MustCompile(`\b(a|A)\b\s+(\b[aeiouhAEIOUH]\w*)`)
-	return reAan.ReplaceAllStringFunc(s, func(m string) string {
-		sub := reAan.FindStringSubmatch(m)
-		art := sub[1]
-		word := sub[2]
-		an := "an"
-		if art == "A" {
-			an = "An"
+func changeCase(s, typ string) string {
+	switch typ {
+	case "up":
+		return strings.ToUpper(s)
+	case "low":
+		return strings.ToLower(s)
+	case "cap":
+		if s == "" {
+			return s
 		}
-		return an + " " + word
-	})
+		r := []rune(s)
+		r[0] = unicode.ToUpper(r[0])
+		for i := 1; i < len(r); i++ {
+			r[i] = unicode.ToLower(r[i])
+		}
+		return string(r)
+	default:
+		return s
+	}
+}
+
+func fixQuotes(s string) string {
+	re := regexp.MustCompile(`'\s*(.*?)\s*'`)
+	return re.ReplaceAllString(s, "'$1'")
+}
+
+func fixPunctuation(s string) string {
+	// Убираем пробелы перед знаками
+	s = regexp.MustCompile(`\s+([.,!?:;])`).ReplaceAllString(s, "$1")
+	// Добавляем пробел после знаков
+	s = regexp.MustCompile(`([.,!?:;])([^\s])`).ReplaceAllString(s, "$1 $2")
+	// Чиним ...
+	s = regexp.MustCompile(`\.\s+\.\s+\.`).ReplaceAllString(s, "...")
+	s = regexp.MustCompile(`\s+\.\.\.`).ReplaceAllString(s, "...")
+	return s
+}
+
+func fixAAn(s string) string {
+	words := strings.Fields(s)
+	vowels := "aeiouAEIOU"
+	var res []string
+
+	for i := 0; i < len(words); i++ {
+		word := words[i]
+		if (word == "a" || word == "A") && i+1 < len(words) {
+			next := words[i+1]
+			if len(next) > 0 && strings.ContainsRune(vowels, rune(next[0])) {
+				if word == "a" {
+					res = append(res, "an")
+				} else {
+					res = append(res, "An")
+				}
+			} else {
+				res = append(res, word) // A house → остаётся A house
+			}
+		} else {
+			res = append(res, word)
+		}
+	}
+	return strings.Join(res, " ")
 }
