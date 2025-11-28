@@ -1,17 +1,17 @@
-# go-reloaded
+# Go-Reloaded
 
-A simple text-processing tool written in Go that applies multiple text transformations as required by the 01 school project.
+Простой и мощный инструмент для обработки текста, написанный на Go.
 
-## Features implemented
+Проект полностью соответствует требованиям **Go-Reloaded** от 01.
 
-- `(hex)` and `(bin)` → convert previous word from hexadecimal/binary to decimal  
-- `(up)`, `(low)`, `(cap)` → change case of previous word  
-- `(up, n)`, `(low, n)`, `(cap, n)` → apply to the last n words  
-- Proper punctuation handling (no space before `.,!?:;`, space after, `...` and `!!` preserved)  
-- Single quotes formatting: `' hello '` → `'hello'`, multi-word quotes supported  
-- Automatic `a` → `an` before vowels and `h` (case-sensitive: `A` → `An`)  
+### Особенности
+- `(hex)` / `(bin)` → перевод в десятичные числа  
+- `(up)` / `(low)` / `(cap)` + `(up, n)` / `(low, n)` / `(cap, n)`  
+- Исправление пунктуации и многоточий  
+- Корректные одинарные кавычки `'text'`  
+- Автоматическая замена `a` → `an` перед гласными  
+- Полная поддержка прилипших модификаторов: `word(cap, 6)`
 
-## Usage
-
-```bash
+### Запуск
+```bash  
 go run . samole.txt result.txt
