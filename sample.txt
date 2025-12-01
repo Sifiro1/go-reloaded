@@ -1,1 +1,207 @@
-Punctuation tests are ... kinda boring ,what do you think ?
+10(bin)e(hex)(hex)
+1010(bin)(bin)
+e(hex)
+2e(hex)
+214(hex)
+46(hex)
+(hex)
+
+(((((((7d)))))))(hex)(hex)
+(1a)(hex)
+
+A'a(hex)(bin)
+hello world my friend (up,2) friend? (up,3)
+
+an apple an Apple
+An apple An apple
+an APPLE an APPLE
+AN APPLE AN APPLE
+a cat a cat
+A cat A cat
+a CAT a CAT
+A CAT A CAT
+An Apple A Cat . . . . . , , , , ,   !  ! ! ! hello
+An Apple A Cat
+a a a a a
+A A A A
+a or b 
+
+1E (hex) files were added
+30 files were added
+It has been 10 (bin) years
+It has been 2 years
+Ready, set, go (up) !
+Ready, set, GO!
+
+e (  cap )( up ) (hex)
+
+hffhjhf lalala ghhghghg.....hhghghg(up, 2)
+hello................,,,,,,,,,,,world 
+hello my friend , not....brothers
+and help,,...you
+can'     t
+(up)
+
+
+" hello   "     "    there"
+" hi hi "
+hi "hi" hi
+hi" hi" hi
+hi "hi " hi
+hi " hi " hi
+hi "hi 
+" hi" " hi "
+" hi" hi "
+" hi
+
+' hello world '
+' hi' ' hi ' 
+' hi' hi ' 
+' hi hi '
+hi 'hi' hi
+hi' hi' hi
+hi 'hi ' hi
+hi ' hi ' hi
+hi 'hi 
+hi '
+' hi' ' hi ' 
+' hi' hi ' 
+' hi
+
+""""""""""""""
+''''''''''''''''''''
+'
+hsdfj 'sahdks "sd lk' lle fg" kl f 'dsl "fdgf' ds" jfs 'dem dfjks' dfgjh '' 'sdkjfhks' 'dsjkhfk' 
+A'2
+A"2
+' 9009909 '
+'29392' ' 123232 ' 
+' 232' 342 ' 
+' 423429 349293492 '
+43242 '64363' 6436
+53425' 5435' 43535
+3424 '43242 ' 3232
+222 ' 2232 ' 3232
+111 '222 
+1111 '
+' 34242' ' 584835 ' 
+' 4324' 34243 ' 
+' 324234
+can ' t
+ "   I can'   t believe it'  s already November     ,       " she said.
+       ' I can't believe it's already November   ,  ' she said.
+
+
+"   As Elton John said: ' I  am the most well-known homosexual in the world '"
+
+"    I    am exactly   how they describe me: ' awesome '" 
+
+
+7D (hex) files were added
+It has been 10 (bin) years
+I was sitting over    !? . there ,and then           BAMM !  !  !
+I was thinking .  .    . You were right
+I am exactly how they describe me: '    awesome 'asdasdas
+a .1A(up,2)app sjhsd ( cap , 3)
+As Elton John said: ' I am the most well-known homosexual in the world '
+dfs sdf  sfd sdf  fsd(up,3)(cap,2)(low)
+There it was. A amazing rock!a   sdasdsd
+a(hex).(bin)
+aaaaaaaaa. / / / /(-aaaa)aaaa*aaa&aaaa#aaaaaa@aaaaaaaaaaaa(up))t
+asdsdsd (up,101
+af
+10 ...
+10(bin)
+ "   I can' t believe it'  s already November     ,       " she said.
+       'I can't believe it'  s already November   ,  ' she said.
+I was sitting over there ,and then BAMM !!
+I was thinking... You were right
+hello,there
+" hello   "     "    there"
+hi 'hi' hi
+hi' hi' hi
+hi 'hi ' hi
+hi ' hi ' hi
+hi 'hi
+  ' hi '   hi'
+"""""""""""""""""""""
+''''''''''''''''''''
+'
+A'a(hex)(bin)
+a apple an Apple
+A apple An apple
+a APPLE an APPLE
+A APPLE AN APPLE
+a cat an cat
+A cat An cat
+a CAT aN CAT
+A CAT AN CAT
+A Apple A Cat
+A Apple A Cat
+a a a a a
+A A A A
+1E (hex) files were added
+30 files were added
+It has been 10 (bin) years
+It has been 2 years
+Ready, set, go (up) !
+Ready, set, GO!
+I should stop SHOUTING (low)
+I should stop shouting
+Welcome to the Brooklyn bridge (cap)
+Welcome to the Brooklyn Bridge
+This is so exciting (up, 2)
+This is SO EXCITING
+I was sitting over there ,and then BAMM !!
+I was sitting over there, and then BAMM!!
+I was thinking ... You were right
+I was thinking... You were right
+I am exactly how they describe me: ' awesome '
+I am exactly how they describe me: 'awesome'
+As Elton John said: ' I am the most well-known homosexual in the world '
+As Elton John said: 'I am the most well-known homosexual in the world'
+There it was. A amazing rock!
+There it was. An amazing rock!
+it (cap) was the best of times, it was the worst of times (up) , it was the age of wisdom, it was the age of foolishness (cap, 6) , it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of darkness, it was the spring of hope, IT WAS THE (low, 3) winter of despair.
+It was the best of times, it was the worst of TIMES, it was the age of wisdom, It Was The Age Of Foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of darkness, it was the spring of hope, it was the winter of despair.
+Simply add 42 (hex) and 10 (bin) and you will see the result is 68.
+Simply add 66 and 2 and you will see the result is 68.
+There is no greater agony than bearing a untold story inside you.
+There is no greater agony than bearing an untold story inside you.
+Punctuation tests are ... kinda boring ,don't you think !?
+Punctuation tests are... kinda boring, don't you think!?
+If I make you BREAKFAST IN BED (low, 3) just say thank you instead of: how (cap) did you get in my house (up, 2) ?
+If I make you breakfast in bed just say thank you instead of: How did you get in MY HOUSE?
+I have to pack 101 (bin) outfits. Packed 1a (hex) just to be sure
+I have to pack 5 outfits. Packed 26 just to be sure
+Don not be sad ,because sad backwards is das . And das not good
+Don not be sad, because sad backwards is das. And das not good
+harold wilson (cap, 2) : ' I am a optimist ,but a optimist who carries a raincoat . '
+Harold Wilson: 'I am an optimist, but an optimist who carries a raincoat.'
+fdlgksdkkd (cap(low)) (cap2)как  ты собираешься отказываться от своих зависимостей если они въелись в твою жизнь
+
+
+(cap)(hex)hsdfj '     sahdks "sd lk     ' lle fg"kl  f ' dsl  " fdgf  ' ds "           jfs 'dem dfjks ' dfgjh ' ' ' sdkjfhks ' ' dsjkhfk ' h
+
+I have to pack 101 (bin) outfits. Packed 1a (hex) just to be sure
+7D (hex) files were added
+It has been 10 (bin) years
+
+a(hex)..(bin)
+
+10(bin)e(hex)(hex)
+10(bin)
+e(hex)
+2e(hex)
+214(hex)
+46(hex)
+(hex)
+
+e(  cap )( up ) (hex)
+18(bin)
+(hex) jkhj lkllk lklkl
+hffhjhf ghhghghg.....hhghghg(up, 1)
+
+hffhjhf lalala ghhghghg.....hhghghg(up, 2)
+can'     t
+(up)

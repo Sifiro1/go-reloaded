@@ -1,16 +1,43 @@
 package formatter
 
 import (
-	"regexp"
 	"strings"
 )
 
-func fixAAn(s string) string {
-	re := regexp.MustCompile(`\b(a|A)\b\s+(\b[aeiouhAEIOUH]\w*)`)
-	return re.ReplaceAllStringFunc(s, func(m string) string {
-		if strings.HasPrefix(m, "a ") || strings.HasPrefix(m, "a\t") {
-			return "an" + m[1:]
+func ProcessAAn(line string) string {
+	words := strings.Fields(line)
+
+	for i := 0; i < len(words)-1; i++ {
+		current := strings.ToLower(words[i])
+		next := strings.ToLower(words[i+1])
+
+		if current == "a" {
+			if startsWithVowelOrH(next) {
+				words[i] = "an"
+			}
+		} else if current == "A" {
+			if startsWithVowelOrH(next) {
+				words[i] = "An"
+			}
 		}
-		return "An" + m[1:]
-	})
+	}
+
+	return strings.Join(words, " ")
+}
+
+func startsWithVowelOrH(word string) bool {
+	if len(word) == 0 {
+		return false
+	}
+
+	firstChar := strings.ToLower(string(word[0]))
+	vowels := []string{"a", "e", "i", "o", "u", "h"}
+
+	for _, v := range vowels {
+		if firstChar == v {
+			return true
+		}
+	}
+
+	return false
 }

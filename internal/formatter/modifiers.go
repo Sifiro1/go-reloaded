@@ -4,80 +4,107 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"unicode"
 )
 
-var modRe = regexp.MustCompile(`^\((low|up|cap|hex|bin)(?:,(\d+))?\)$`)
+var (
+	hexRegex = regexp.MustCompile(`([0-9A-Fa-f]+)\s*\(hex\)`)
+	binRegex = regexp.MustCompile(`([01]+)\s*\(bin\)`)
+	upRegex  = regexp.MustCompile(`\(up(?:,\s*(\d+))?\)`)
+	lowRegex = regexp.MustCompile(`\(low(?:,\s*(\d+))?\)`)
+	capRegex = regexp.MustCompile(`\(cap(?:,\s*(\d+))?\)`)
+)
 
-func Process(text string) string {
-	words := strings.Fields(text)
-	var result []string
+func ProcessModifiers(line string) string {
+	// Process hex
+	line = processHex(line)
 
-	for _, word := range words {
-		if modRe.MatchString(word) {
-			sub := modRe.FindStringSubmatch(word)
-			typ := sub[1]
-			num := 1
-			if sub[2] != "" {
-				num, _ = strconv.Atoi(sub[2])
-			}
+	// Process bin
+	line = processBin(line)
 
-			if typ == "hex" || typ == "bin" {
-				if len(result) > 0 {
-					prev := result[len(result)-1]
-					result[len(result)-1] = convertNumber(prev, typ)
-				}
-			} else {
-				// ←←← ИСПОЛЬЗУЕМ num, а не n!
-				for j := 1; j <= num && len(result) >= j; j++ {
-					idx := len(result) - j
-					result[idx] = applyCase(result[idx], typ)
-				}
-			}
-			continue // ← не добавляем модификатор в текст
+	// Process (up)
+	line = processWordModifier(line, upRegex, strings.ToUpper)
+
+	// Process (low)
+	line = processWordModifier(line, lowRegex, strings.ToLower)
+
+	// Process (cap)
+	line = processWordModifier(line, capRegex, func(s string) string {
+		if len(s) > 0 {
+			return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
 		}
-		result = append(result, word)
-	}
-
-	text = strings.Join(result, " ")
-	text = fixQuotes(text)
-	text = fixPunctuation(text)
-	text = fixAAn(text)
-	return text
-}
-
-func convertNumber(s, typ string) string {
-	base := 16
-	if typ == "bin" {
-		base = 2
-	}
-	num, err := strconv.ParseInt(s, base, 64)
-	if err != nil {
 		return s
-	}
-	return strconv.FormatInt(num, 10)
+	})
+
+	return line
 }
 
-func applyCase(w, typ string) string {
-	switch typ {
-	case "low":
-		return strings.ToLower(w)
-	case "up":
-		return strings.ToUpper(w)
-	case "cap":
-		return capitalize(w)
-	}
-	return w
+func processHex(line string) string {
+	return hexRegex.ReplaceAllStringFunc(line, func(s string) string {
+		// Убираем "(hex)" и берем число
+		parts := strings.Split(s, "(")
+		if len(parts) > 0 {
+			hexStr := strings.TrimSpace(parts[0])
+			dec, err := strconv.ParseInt(hexStr, 16, 64)
+			if err == nil {
+				return strconv.FormatInt(dec, 10)
+			}
+		}
+		return s
+	})
 }
 
-func capitalize(w string) string {
-	if len(w) == 0 {
-		return ""
+func processBin(line string) string {
+	return binRegex.ReplaceAllStringFunc(line, func(s string) string {
+		// Убираем "(bin)" и берем число
+		parts := strings.Split(s, "(")
+		if len(parts) > 0 {
+			binStr := strings.TrimSpace(parts[0])
+			dec, err := strconv.ParseInt(binStr, 2, 64)
+			if err == nil {
+				return strconv.FormatInt(dec, 10)
+			}
+		}
+		return s
+	})
+}
+
+func processWordModifier(line string, pattern *regexp.Regexp, modifier func(string) string) string {
+	// Ищем все совпадения
+	for {
+		loc := pattern.FindStringSubmatchIndex(line)
+		if loc == nil {
+			break
+		}
+
+		start, end := loc[0], loc[1]
+
+		// Извлекаем количество слов для модификации
+		count := 1
+		if len(loc) > 2 && loc[2] != -1 && loc[3] != -1 {
+			countStr := line[loc[2]:loc[3]]
+			if n, err := strconv.Atoi(countStr); err == nil {
+				count = n
+			}
+		}
+
+		// Берем текст до модификатора
+		before := line[:start]
+		words := strings.Fields(before)
+
+		if len(words) >= count {
+			// Модифицируем нужное количество слов
+			modifiedStart := len(words) - count
+			for i := modifiedStart; i < len(words); i++ {
+				words[i] = modifier(words[i])
+			}
+
+			// Собираем строку заново
+			line = strings.Join(words, " ") + line[end:]
+		} else {
+			// Если слов недостаточно, просто удаляем модификатор
+			line = before + line[end:]
+		}
 	}
-	r := []rune(w)
-	r[0] = unicode.ToUpper(r[0])
-	for i := 1; i < len(r); i++ {
-		r[i] = unicode.ToLower(r[i])
-	}
-	return string(r)
+
+	return line
 }
