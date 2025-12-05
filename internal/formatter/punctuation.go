@@ -1,6 +1,8 @@
 package formatter
 
-import "regexp"
+import (
+	"regexp"
+)
 
 func fixPunctuation(s string) string {
 	s = regexp.MustCompile(`\s+([.,!?;:])`).ReplaceAllString(s, "$1")
