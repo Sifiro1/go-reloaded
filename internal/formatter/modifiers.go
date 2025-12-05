@@ -7,77 +7,101 @@ import (
 	"unicode"
 )
 
-var modRe = regexp.MustCompile(`^\((low|up|cap|hex|bin)(?:,(\d+))?\)$`)
+// Ловим любой модификатор: (low, 3), ( cap , 6 ), word(low, 3), word ( low , 6 )
+var modifierRe = regexp.MustCompile(`\s*\(\s*(up|low|cap|hex|bin)\s*(?:,\s*(\d+)\s*)?\)\s*$`)
 
 func Process(text string) string {
-	words := strings.Fields(text)
+	tokens := strings.Fields(text)
 	var result []string
 
-	for _, word := range words {
-		if modRe.MatchString(word) {
-			sub := modRe.FindStringSubmatch(word)
-			typ := sub[1]
-			num := 1
-			if sub[2] != "" {
-				num, _ = strconv.Atoi(sub[2])
+	i := 0
+	for i < len(tokens) {
+		token := tokens[i]
+
+		// 1. Прилипший модификатор: THE(low, 3) или foolishness(cap, 6)
+		if modifierRe.MatchString(token) {
+			// Отрезаем модификатор, оставляем только слово
+			word := modifierRe.ReplaceAllString(token, "")
+			matches := modifierRe.FindStringSubmatch(token)
+			typ := matches[1]
+			count := 1
+			if matches[2] != "" {
+				count, _ = strconv.Atoi(matches[2])
 			}
 
-			if typ == "hex" || typ == "bin" {
-				if len(result) > 0 {
-					prev := result[len(result)-1]
-					result[len(result)-1] = convertNumber(prev, typ)
-				}
-			} else {
-				// ←←← ИСПОЛЬЗУЕМ num, а не n!
-				for j := 1; j <= num && len(result) >= j; j++ {
-					idx := len(result) - j
-					result[idx] = applyCase(result[idx], typ)
-				}
-			}
-			continue // ← не добавляем модификатор в текст
+			result = append(result, word)
+			applyModifier(&result, typ, count)
+			i++
+			continue
 		}
-		result = append(result, word)
+
+		// 2. Отдельный модификатор: (low, 3)
+		if i+1 < len(tokens) && modifierRe.MatchString(tokens[i+1]) {
+			result = append(result, token)
+
+			matches := modifierRe.FindStringSubmatch(tokens[i+1])
+			typ := matches[1]
+			count := 1
+			if matches[2] != "" {
+				count, _ = strconv.Atoi(matches[2])
+			}
+
+			applyModifier(&result, typ, count)
+			i += 2
+			continue
+		}
+
+		// 3. Обычное слово
+		result = append(result, token)
+		i++
 	}
 
-	text = strings.Join(result, " ")
-	text = fixQuotes(text)
-	text = fixPunctuation(text)
-	text = fixAAn(text)
-	return text
+	// Используем новую переменную — чтобы не было ошибки :=
+	resultText := strings.Join(result, " ")
+	resultText = fixQuotes(resultText)
+	resultText = fixPunctuation(resultText)
+	resultText = fixAAn(resultText)
+
+	return resultText
 }
 
-func convertNumber(s, typ string) string {
-	base := 16
-	if typ == "bin" {
-		base = 2
+func applyModifier(words *[]string, typ string, count int) {
+	if len(*words) == 0 {
+		return
 	}
-	num, err := strconv.ParseInt(s, base, 64)
-	if err != nil {
-		return s
-	}
-	return strconv.FormatInt(num, 10)
-}
 
-func applyCase(w, typ string) string {
-	switch typ {
-	case "low":
-		return strings.ToLower(w)
-	case "up":
-		return strings.ToUpper(w)
-	case "cap":
-		return capitalize(w)
+	if typ == "hex" || typ == "bin" {
+		idx := len(*words) - 1
+		word := (*words)[idx]
+		clean := strings.TrimRight(word, ".,!?;:'\"")
+		base := 16
+		if typ == "bin" {
+			base = 2
+		}
+		if num, err := strconv.ParseInt(clean, base, 64); err == nil {
+			(*words)[idx] = strconv.FormatInt(num, 10) + word[len(clean):]
+		}
+		return
 	}
-	return w
-}
 
-func capitalize(w string) string {
-	if len(w) == 0 {
-		return ""
+	for j := 1; j <= count && len(*words) >= j; j++ {
+		idx := len(*words) - j
+		word := (*words)[idx]
+		clean := strings.TrimRight(word, ".,!?;:'\"")
+
+		switch typ {
+		case "up":
+			clean = strings.ToUpper(clean)
+		case "low":
+			clean = strings.ToLower(clean)
+		case "cap":
+			if len(clean) > 0 {
+				r := []rune(clean)
+				r[0] = unicode.ToUpper(r[0])
+				clean = string(r[:1]) + strings.ToLower(string(r[1:]))
+			}
+		}
+
+		(*words)[idx] = clean + word[len(clean):]
 	}
-	r := []rune(w)
-	r[0] = unicode.ToUpper(r[0])
-	for i := 1; i < len(r); i++ {
-		r[i] = unicode.ToLower(r[i])
-	}
-	return string(r)
 }
